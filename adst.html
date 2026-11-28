@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudySync | Adaptive Study Assistant</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding: 2rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 1.1rem;
+    }
+
+    /* Dashboard Layout */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* Burnout Indicator */
+    .burnout-container {
+      margin-bottom: 1.5rem;
+    }
+
+    .burnout-bar-bg {
+      background-color: #334155;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .burnout-bar-fill {
+      height: 100%;
+      width: 20%;
+      background-color: var(--success);
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* Schedule Output */
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .schedule-item {
+      background-color: #0f172a;
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .schedule-item.break {
+      border-left-color: var(--success);
+      background-color: rgba(16, 185, 129, 0.05);
+    }
+
+    .task-info h3 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .task-info p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .task-time {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .schedule-item.break .task-time {
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header class="hero">
+      <h1>Study<span>Sync</span></h1>
+      <p>Combat academic burnout with real-time dynamic schedule generation.</p>
+    </header>
+
+    <div class="dashboard">
+      <!-- Input Section -->
+      <section class="card">
+        <h2>Add Task</h2>
+        <form id="taskForm">
+          <div class="form-group">
+            <label for="subject">Task/Subject Name</label>
+            <input type="text" id="subject" placeholder="e.g., AP Physics Essay" required>
+          </div>
+
+          <div class="form-group">
+            <label for="hours">Estimated Work (Hours)</label>
+            <input type="number" id="hours" min="0.5" step="0.5" value="1" required>
+          </div>
+
+          <div class="form-group">
+            <label for="difficulty">Cognitive Load / Difficulty</label>
+            <select id="difficulty">
+              <option value="1">Low (Review & Reading)</option>
+              <option value="2" selected>Medium (Standard Homework)</option>
+              <option value="3">High (Exam Prep & Heavy Math)</option>
+            </select>
+          </div>
+
+          <button type="submit">Add to Algorithm</button>
+        </form>
+      </section>
+
+      <!-- Dynamic Schedule Output -->
+      <section class="card">
+        <h2>
+          Adaptive Schedule
+          <span id="burnoutLabel" style="font-size: 0.85rem; color: var(--text-muted);">Fatigue Risk: Low</span>
+        </h2>
+
+        <div class="burnout-container">
+          <div class="burnout-bar-bg">
+            <div id="burnoutMeter" class="burnout-bar-fill"></div>
+          </div>
+        </div>
+
+        <div id="scheduleContainer" class="schedule-list">
+          <!-- Dynamically generated items will appear here -->
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const taskForm = document.getElementById('taskForm');
+    const scheduleContainer = document.getElementById('scheduleContainer');
+    const burnoutMeter = document.getElementById('burnoutMeter');
+    const burnoutLabel = document.getElementById('burnoutLabel');
+
+    let tasks = [];
+
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const subject = document.getElementById('subject').value;
+      const hours = parseFloat(document.getElementById('hours').value);
+      const difficulty = parseInt(document.getElementById('difficulty').value);
+
+      tasks.push({ id: Date.now(), subject, hours, difficulty });
+      taskForm.reset();
+      
+      generateAdaptiveSchedule();
+    });
+
+    function generateAdaptiveSchedule() {
+      scheduleContainer.innerHTML = '';
+      
+      let totalStressScore = 0;
+      let totalWorkMinutes = 0;
+
+      tasks.forEach((task) => {
+        const minutes = task.hours * 60;
+        totalWorkMinutes += minutes;
+        totalStressScore += minutes * task.difficulty;
+
+        // Render Task Block
+        const taskEl = document.createElement('div');
+        taskEl.className = 'schedule-item';
+        taskEl.innerHTML = `
+          <div class="task-info">
+            <h3>${task.subject}</h3>
+            <p>Cognitive Load: Level ${task.difficulty}</p>
+          </div>
+          <div class="task-time">${minutes} mins</div>
+        `;
+        scheduleContainer.appendChild(taskEl);
+
+        // Adaptive Algorithm: Automatically inject rest breaks proportional to difficulty
+        const restDuration = Math.round((minutes / 30) * 10 * task.difficulty);
+        
+        const breakEl = document.createElement('div');
+        breakEl.className = 'schedule-item break';
+        breakEl.innerHTML = `
+          <div class="task-info">
+            <h3>Rest & Recovery Break</h3>
+            <p>Proactive Burnout Prevention</p>
+          </div>
+          <div class="task-time">${restDuration} mins</div>
+        `;
+        scheduleContainer.appendChild(breakEl);
+      });
+
+      updateBurnoutRisk(totalStressScore);
+    }
+
+    function updateBurnoutRisk(stressScore) {
+      // Scale risk value between 0% and 100%
+      const riskPercentage = Math.min(Math.round((stressScore / 600) * 100), 100);
+      burnoutMeter.style.width = `${riskPercentage}%`;
+
+      if (riskPercentage < 40) {
+        burnoutMeter.style.backgroundColor = 'var(--success)';
+        burnoutLabel.innerText = 'Fatigue Risk: Low';
+        burnoutLabel.style.color = 'var(--success)';
+      } else if (riskPercentage < 75) {
+        burnoutMeter.style.backgroundColor = 'var(--warning)';
+        burnoutLabel.innerText = 'Fatigue Risk: Moderate';
+        burnoutLabel.style.color = 'var(--warning)';
+      } else {
+        burnoutMeter.style.backgroundColor = 'var(--danger)';
+        burnoutLabel.innerText = 'Fatigue Risk: Critical (Rest Required)';
+        burnoutLabel.style.color = 'var(--danger)';
+      }
+    }
+  </script>
+</body>
+</html>
+.
+
+
+
+
+
